@@ -1,10 +1,9 @@
 import React, { Component } from 'react';
 import openSocket from 'socket.io-client';
 import axios from 'axios';
+import config from './config';
 
-const IFRAME_API_URL = 'https://www.youtube.com/iframe_api';
-const API_URL = 'http://localhost:3000/api';
-const socket = openSocket('http://localhost:8000');
+const socket = openSocket(config.SOCKET_URL);
 
 class YtPlayer extends Component {
   constructor(props) {
@@ -12,7 +11,7 @@ class YtPlayer extends Component {
     this.state = { currentTime: 0 };
     // set script tag
     const tag = document.createElement('script');
-    tag.src = IFRAME_API_URL;
+    tag.src = config.IFRAME_API_URL;
     const firstScriptTag = document.getElementsByTagName('script')[0];
     firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
     // set player
@@ -40,7 +39,7 @@ class YtPlayer extends Component {
     };
     // get currentTime
     if (props.type === 'member') {
-      axios.get(`${API_URL}/now`)
+      axios.get(`${config.API_URL}/now`)
         .then((res) => {
           console.log(res.body);
           this.player.seekTo(res.body.time, false);
