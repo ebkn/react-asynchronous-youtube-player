@@ -18,13 +18,13 @@ class YtPlayer extends Component {
     // set player
     window['onYouTubeIframeAPIReady'] = (e) => {
       this.YT = window['YT'];
-      this.reframed = false;
+      // this.reframed = false;
       this.player = new window['YT'].Player('player', {
         videoId: props.videoId,
         playerVars: {
-          controls: props.type === 'host' ? 1 : 0,
-          disablekb: props.type === 'member' ? 1 : 0,
-          fs: 0,
+          controls: props.type === 'host' ? 1 : 0, // don't show controller when host
+          disablekb: props.type === 'member' ? 1 : 0, // keyboard shorcut doesn't allowed when member
+          fs: 0, // full screen option doesn't allowed
         },
         events: {
           'onStateChange': this.onPlayerStateChange.bind(this),
@@ -38,6 +38,7 @@ class YtPlayer extends Component {
         }
       });
     };
+    // get currentTime
     if (props.type === 'member') {
       axios.get(`${API_URL}/now`)
         .then((res) => {
@@ -54,19 +55,15 @@ class YtPlayer extends Component {
   }
 
   componentDidMount() {
-    if (this.props.type === 'host') {
-      this.interval = setInterval(() => this.sendCurrentTime(), 1000);
-    } else if (this.props.type === 'member') {
-      socket.on('stop', (currentTime) => {
-        this.setState({ currentTime });
-        this.pauseVideo(currentTime);
-      });
-      socket.on('start', (currentTime) => {
-        this.setState({ currentTime });
-        this.startVideo(currentTime);
-      });
-    } else {
-      console.error('invalid type');
+    switch (this.props.type) {
+      case 'host':
+        this.interval = setInterval(() => this.sendCurrentTime(), 1000);
+        break;
+      case 'member':
+        socket.on('stop', (currentTime) => this.pauseVideo(currentTime));
+        socket.on('start', (currentTime) => this.startVideo(currentTime));
+        break;
+      default: console.error('invalid type');
     }
   }
 
@@ -86,16 +83,18 @@ class YtPlayer extends Component {
     }
   }
 
-  pauseVideo(time) {
+  pauseVideo(currentTime) {
     console.log('stopVideo()');
-    this.player.seekTo(time, false);
+    this.player.seekTo(currentTime, false);
     this.player.pauseVideo();
+    this.setState({ currentTime });
   }
 
-  startVideo(time) {
+  startVideo(currentTime) {
     console.log('startVideo()');
-    this.player.seekTo(time, false);
+    this.player.seekTo(currentTime, false);
     this.player.playVideo();
+    this.setState({ currentTime });
   }
 
   onPlayerStateChange(event) {
