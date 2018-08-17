@@ -5,6 +5,7 @@
     "tslint-config-airbnb"
   ],
   "rules": {
-    "variable-name": false
+    "variable-name": false,
+    "no-string-literal": false
   }
 }
