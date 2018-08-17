@@ -16,8 +16,15 @@ module.exports = {
         use: {
           loader: 'babel-loader',
           options: {
-            presets: ['@babel/typescript', '@babel/react', '@babel/env']
-          }
+            presets: [
+              '@babel/typescript',
+              '@babel/react',
+              '@babel/env',
+            ],
+            plugins: [
+              "@babel/plugin-proposal-class-properties",
+            ],
+          },
         },
       },
     ],

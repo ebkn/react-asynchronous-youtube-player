@@ -13,9 +13,6 @@
     "lint": "tslint './src/**/*.{ts,tsx}' && eslint './src/**/*.js'"
   },
   "dependencies": {
-    "@types/react": "^16.4.11",
-    "@types/react-dom": "^16.0.7",
-    "@types/react-router-dom": "^4.3.0",
     "axios": "^0.18.0",
     "react": "^16.4.2",
     "react-dom": "^16.4.2",
@@ -26,10 +23,14 @@
   },
   "devDependencies": {
     "@babel/core": "^7.0.0-rc.1",
+    "@babel/plugin-proposal-class-properties": "^7.0.0-rc.1",
     "@babel/preset-env": "^7.0.0-rc.1",
     "@babel/preset-react": "^7.0.0-rc.1",
     "@babel/preset-typescript": "^7.0.0-rc.1",
     "@types/axios": "^0.14.0",
+    "@types/react": "^16.4.11",
+    "@types/react-dom": "^16.0.7",
+    "@types/react-router-dom": "^4.3.0",
     "@types/socket.io-client": "^1.4.32",
     "@types/webpack-env": "^1.13.6",
     "babel-loader": "^8.0.0-beta",
