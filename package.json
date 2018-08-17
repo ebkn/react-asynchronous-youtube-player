@@ -8,7 +8,7 @@
   "scripts": {
     "start": "webpack-dev-server --watch --progress",
     "build": "webpack",
-    "lint": "tslint './src/**/*.{ts,tsx}'"
+    "lint": "tslint './src/**/*.{ts,tsx}' && eslint './src/**/*.js'"
   },
   "dependencies": {
     "@types/react": "^16.4.11",
@@ -28,6 +28,9 @@
     "@babel/preset-react": "^7.0.0-rc.1",
     "@babel/preset-typescript": "^7.0.0-rc.1",
     "babel-loader": "^8.0.0-beta",
+    "eslint": "^5.3.0",
+    "eslint-config-airbnb": "^17.1.0",
+    "eslint-plugin-jsx-a11y": "^6.1.1",
     "tslint": "^5.11.0",
     "tslint-config-airbnb": "^5.9.2",
     "tslint-react": "^3.6.0",
