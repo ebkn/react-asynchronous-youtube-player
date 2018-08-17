@@ -7,7 +7,8 @@
   "private": true,
   "scripts": {
     "start": "webpack-dev-server --watch --progress",
-    "build": "webpack"
+    "build": "webpack",
+    "lint": "tslint './src/**/*.{ts,tsx}'"
   },
   "dependencies": {
     "@types/react": "^16.4.11",
@@ -27,6 +28,9 @@
     "@babel/preset-react": "^7.0.0-rc.1",
     "@babel/preset-typescript": "^7.0.0-rc.1",
     "babel-loader": "^8.0.0-beta",
+    "tslint": "^5.11.0",
+    "tslint-config-airbnb": "^5.9.2",
+    "tslint-react": "^3.6.0",
     "webpack-cli": "^3.1.0",
     "webpack-dev-server": "^3.1.5"
   }
