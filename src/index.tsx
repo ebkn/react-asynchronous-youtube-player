@@ -1,16 +1,16 @@
-import React from 'react';
-import ReactDOM, { render } from 'react-dom';
+import * as React from 'react';
+import * as ReactDOM from 'react-dom';
 import { BrowserRouter, Route, Switch } from 'react-router-dom';
 import Home from './Home';
-import NotFound from './NotFound';
 import Host from './Host';
 import Member from './Member';
+import NotFound from './NotFound';
 
 const App = () => (
   <BrowserRouter>
     <div>
       <Switch>
-        <Route exact path="/" component={Home} />
+        <Route exact={true} path="/" component={Home} />
         <Route path="/host" component={Host} />
         <Route path="/member" component={Member} />
         <Route component={NotFound} />
@@ -19,7 +19,7 @@ const App = () => (
   </BrowserRouter>
 );
 
-render(
+ReactDOM.render(
   <App />,
-  document.getElementById("root"),
+  document.getElementById('root'),
 );

@@ -1,11 +1,11 @@
-import React, { Component } from 'react';
-import openSocket from 'socket.io-client';
-import axios from 'axios';
+import * as axios from 'axios';
+import * as React from 'react';
+import * as io from 'socket.io-client';
 import config from './config';
 
-const socket = openSocket(config.SOCKET_URL);
+const socket = io.connect(config.SOCKET_URL);
 
-class YtPlayer extends Component {
+class YtPlayer extends React.Component {
   constructor(props) {
     super(props);
     this.state = { currentTime: 0 };
@@ -17,24 +17,17 @@ class YtPlayer extends Component {
     // set player
     window['onYouTubeIframeAPIReady'] = (e) => {
       this.YT = window['YT'];
-      // this.reframed = false;
       this.player = new window['YT'].Player('player', {
-        videoId: props.videoId,
-        playerVars: {
-          controls: props.type === 'host' ? 1 : 0, // don't show controller when host
-          disablekb: props.type === 'member' ? 1 : 0, // keyboard shorcut doesn't allowed when member
-          fs: 0, // full screen option doesn't allowed
-        },
         events: {
-          'onStateChange': this.onPlayerStateChange.bind(this),
-          'onError': this.onPlayerError.bind(this),
-          'onReady': (e) => {
-            // if (!this.reframed) {
-            //   this.reframed = true;
-            //   reframe(e.target.a);
-            // }
-          }
-        }
+          onError: this.onPlayerError.bind(this),
+          onStateChange: this.onPlayerStateChange.bind(this),
+        },
+        playerVars: {
+          controls: props.type === 'host' ? 1 : 0, // show controller
+          disablekb: props.type === 'member' ? 1 : 0, // disable keyboard shorcut
+          fs: 0, // full screen button
+        },
+        videoId: props.videoId,
       });
     };
     // get currentTime
@@ -53,57 +46,33 @@ class YtPlayer extends Component {
     }
   }
 
-  componentDidMount() {
+  public componentDidMount() {
     switch (this.props.type) {
       case 'host':
         this.interval = setInterval(() => this.sendCurrentTime(), 1000);
         break;
       case 'member':
-        socket.on('stop', (currentTime) => this.pauseVideo(currentTime));
-        socket.on('start', (currentTime) => this.startVideo(currentTime));
+        socket.on('stop', currentTime => this.pauseVideo(currentTime));
+        socket.on('start', currentTime => this.startVideo(currentTime));
         break;
       default: console.error('invalid type');
     }
   }
 
-  sendCurrentTime() {
-    const currentTime = this.cleanTime();
-    this.setState({ currentTime });
-    socket.emit('timesync', currentTime);
-  }
-
-  cleanTime() {
-    return Math.round(this.player.getCurrentTime());
-  }
-
-  componentWillUnmount() {
+  public componentWillUnmount() {
     if (this.props.type === 'host') {
       clearInterval(this.interval);
     }
   }
 
-  pauseVideo(currentTime) {
-    console.log('stopVideo()');
-    this.player.seekTo(currentTime, false);
-    this.player.pauseVideo();
-    this.setState({ currentTime });
-  }
-
-  startVideo(currentTime) {
-    console.log('startVideo()');
-    this.player.seekTo(currentTime, false);
-    this.player.playVideo();
-    this.setState({ currentTime });
-  }
-
-  onPlayerStateChange(event) {
+  public onPlayerStateChange(event) {
     if (this.props.type === 'member') {
       return;
     }
     console.log(event)
     switch (event.data) {
       case window['YT'].PlayerState.PLAYING:
-        if (this.cleanTime() == 0) {
+        if (this.cleanTime() === 0) {
           console.log('started ' + this.cleanTime());
         } else {
           console.log('playing ' + this.cleanTime())
@@ -120,10 +89,10 @@ class YtPlayer extends Component {
         console.log('ended ');
         socket.emit('stop', this.cleanTime());
         break;
-    };
+    }
   }
 
-  onPlayerError(event) {
+  public onPlayerError(event) {
     switch (event.data) {
       case 2:
         console.log('' + this.video)
@@ -132,10 +101,10 @@ class YtPlayer extends Component {
         break;
       case 101 || 150:
         break;
-    };
+    }
   }
 
-  render() {
+  public render() {
     const { currentTime } = this.state;
     return (
       <div>
@@ -147,6 +116,30 @@ class YtPlayer extends Component {
         />
       </div>
     );
+  }
+
+  private sendCurrentTime(): void {
+    const currentTime = this.cleanTime();
+    this.setState({ currentTime });
+    socket.emit('timesync', currentTime);
+  }
+
+  private cleanTime(): number {
+    return Math.round(this.player.getCurrentTime());
+  }
+
+  private pauseVideo(currentTime): void {
+    console.log('stopVideo()');
+    this.player.seekTo(currentTime, false);
+    this.player.pauseVideo();
+    this.setState({ currentTime });
+  }
+
+  private startVideo(currentTime): void {
+    console.log('startVideo()');
+    this.player.seekTo(currentTime, false);
+    this.player.playVideo();
+    this.setState({ currentTime });
   }
 }
 export default YtPlayer;
