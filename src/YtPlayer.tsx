@@ -5,8 +5,26 @@ import config from './config';
 
 const socket = io.connect(config.SOCKET_URL);
 
-class YtPlayer extends React.Component {
-  constructor(props) {
+interface Props {
+  type: string;
+  videoId: string;
+}
+interface State {
+  currentTime: number;
+}
+
+class YtPlayer extends React.Component<Props, State> {
+  private yt: any;
+  private player: {
+    pauseVideo: () => {},
+    playVideo: () => {},
+    seekTo: (time: number, bool: boolean) => {},
+    getDuration: () => number,
+    getCurrentTime: () => number,
+  };
+  private interval: any;
+
+  constructor(props: Props) {
     super(props);
     this.state = { currentTime: 0 };
     // set script tag
@@ -15,8 +33,8 @@ class YtPlayer extends React.Component {
     const firstScriptTag = document.getElementsByTagName('script')[0];
     firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
     // set player
-    window['onYouTubeIframeAPIReady'] = (e) => {
-      this.YT = window['YT'];
+    window['onYouTubeIframeAPIReady'] = (_: any) => {
+      this.yt = window['YT'];
       this.player = new window['YT'].Player('player', {
         events: {
           onError: this.onPlayerError.bind(this),
@@ -33,7 +51,7 @@ class YtPlayer extends React.Component {
     // get currentTime
     if (props.type === 'member') {
       axios.get(`${config.API_URL}/now`)
-        .then((res) => {
+        .then((res: any) => {
           console.log(res.body);
           this.player.seekTo(res.body.time, false);
           if (res.body.status === 'ok') {
@@ -42,7 +60,7 @@ class YtPlayer extends React.Component {
             this.player.pauseVideo();
           }
         })
-        .catch(err => console.error(err));
+        .catch((err: any) => console.error(err));
     }
   }
 
@@ -52,8 +70,8 @@ class YtPlayer extends React.Component {
         this.interval = setInterval(() => this.sendCurrentTime(), 1000);
         break;
       case 'member':
-        socket.on('stop', currentTime => this.pauseVideo(currentTime));
-        socket.on('start', currentTime => this.startVideo(currentTime));
+        socket.on('stop', (currentTime: number) => this.pauseVideo(currentTime));
+        socket.on('start', (currentTime: number) => this.startVideo(currentTime));
         break;
       default: console.error('invalid type');
     }
@@ -65,37 +83,37 @@ class YtPlayer extends React.Component {
     }
   }
 
-  public onPlayerStateChange(event) {
+  public onPlayerStateChange(event: any) {
     if (this.props.type === 'member') {
       return;
     }
     console.log(event)
     switch (event.data) {
-      case window['YT'].PlayerState.PLAYING:
+      case this.yt.PlayerState.PLAYING:
         if (this.cleanTime() === 0) {
           console.log('started ' + this.cleanTime());
         } else {
           console.log('playing ' + this.cleanTime())
-        };
+        }
         socket.emit('start', this.cleanTime());
         break;
-      case window['YT'].PlayerState.PAUSED:
-        if (this.player.getDuration() - this.player.getCurrentTime() != 0) {
+      case this.yt.PlayerState.PAUSED:
+        if (this.player.getDuration() - this.player.getCurrentTime() !== 0) {
           console.log('paused' + ' @ ' + this.cleanTime());
-        };
+        }
         socket.emit('stop', this.cleanTime());
         break;
-      case window['YT'].PlayerState.ENDED:
+      case this.yt.PlayerState.ENDED:
         console.log('ended ');
         socket.emit('stop', this.cleanTime());
         break;
     }
   }
 
-  public onPlayerError(event) {
+  public onPlayerError(event: any) {
     switch (event.data) {
       case 2:
-        console.log('' + this.video)
+        console.log('' + this.player);
         break;
       case 100:
         break;
@@ -128,14 +146,14 @@ class YtPlayer extends React.Component {
     return Math.round(this.player.getCurrentTime());
   }
 
-  private pauseVideo(currentTime): void {
+  private pauseVideo(currentTime: number): void {
     console.log('stopVideo()');
     this.player.seekTo(currentTime, false);
     this.player.pauseVideo();
     this.setState({ currentTime });
   }
 
-  private startVideo(currentTime): void {
+  private startVideo(currentTime: number): void {
     console.log('startVideo()');
     this.player.seekTo(currentTime, false);
     this.player.playVideo();
