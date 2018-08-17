@@ -4,5 +4,7 @@
     "tslint-react",
     "tslint-config-airbnb"
   ],
-  "rules": {}
+  "rules": {
+    "variable-name": false
+  }
 }
