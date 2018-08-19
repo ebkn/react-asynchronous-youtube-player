@@ -1,0 +1,13 @@
+{
+    "extends": [
+      "eslint:recommended",
+      "airbnb"
+    ],
+    "plugins": [
+      "jsx-a11y"
+    ],
+    "parserOptions": {},
+    "env": {},
+    "globals": {},
+    "rules": {}
+}

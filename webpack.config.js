@@ -2,7 +2,7 @@ const path = require('path');
 
 module.exports = {
   mode: 'development',
-  entry: './src/index.jsx',
+  entry: './src/index.tsx',
   output: {
     path: path.resolve(__dirname, 'public'),
     filename: 'main.js',
@@ -11,19 +11,26 @@ module.exports = {
   module: {
     rules: [
       {
-        test: /\.(js|jsx)$/,
+        test: /\.(jsx?|tsx?)$/,
         exclude: /node_modules/,
         use: {
           loader: 'babel-loader',
           options: {
-            presets: ["es2017", "react"]
-          }
+            presets: [
+              '@babel/typescript',
+              '@babel/react',
+              '@babel/env',
+            ],
+            plugins: [
+              "@babel/plugin-proposal-class-properties",
+            ],
+          },
         },
       },
     ],
   },
   resolve: {
-    extensions: ['.js', '.jsx'],
+    extensions: ['.js', '.ts', '.tsx'],
   },
   devtool: 'source-map',
   devServer: {

@@ -1,0 +1,12 @@
+{
+  "extends": [
+    "tslint:recommended",
+    "tslint-react",
+    "tslint-config-airbnb"
+  ],
+  "rules": {
+    "interface-name": [true, "never-prefix"],
+    "variable-name": false,
+    "no-string-literal": false
+  }
+}
