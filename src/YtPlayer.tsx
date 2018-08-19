@@ -45,7 +45,7 @@ class YtPlayer extends React.Component<Props, State> {
     if (props.type === 'member') {
       axios.get(`${config.API_URL}/now`)
         .then((res: any) => {
-          console.log(res.body);
+          /* console.log(res.body); */
           this.player.seekTo(res.body.time, false);
           if (res.body.status === 'ok') {
             this.player.playVideo();
@@ -53,7 +53,9 @@ class YtPlayer extends React.Component<Props, State> {
             this.player.pauseVideo();
           }
         })
-        .catch((err: any) => console.error(err));
+        .catch(() => {
+          /* console.error(err); */
+        });
     }
   }
 
@@ -66,7 +68,8 @@ class YtPlayer extends React.Component<Props, State> {
         socket.on('stop', (currentTime: number) => this.pauseVideo(currentTime));
         socket.on('start', (currentTime: number) => this.startVideo(currentTime));
         break;
-      default: console.error('invalid type');
+      default:
+        /* console.error('invalid type'); */
     }
   }
 
@@ -80,24 +83,24 @@ class YtPlayer extends React.Component<Props, State> {
     if (this.props.type === 'member') {
       return;
     }
-    console.log(event)
+    /* console.log(event); */
     switch (event.data) {
       case this.yt.PlayerState.PLAYING:
         if (this.cleanTime() === 0) {
-          console.log('started ' + this.cleanTime());
+          /* console.log('started ' + this.cleanTime()); */
         } else {
-          console.log('playing ' + this.cleanTime())
+          /* console.log('playing ' + this.cleanTime()); */
         }
         socket.emit('start', this.cleanTime());
         break;
       case this.yt.PlayerState.PAUSED:
         if (this.player.getDuration() - this.player.getCurrentTime() !== 0) {
-          console.log('paused' + ' @ ' + this.cleanTime());
+          /* console.log('paused' + ' @ ' + this.cleanTime()); */
         }
         socket.emit('stop', this.cleanTime());
         break;
       case this.yt.PlayerState.ENDED:
-        console.log('ended ');
+        /* console.log('ended '); */
         socket.emit('stop', this.cleanTime());
         break;
     }
@@ -106,7 +109,7 @@ class YtPlayer extends React.Component<Props, State> {
   public onPlayerError(event: any) {
     switch (event.data) {
       case 2:
-        console.log('' + this.player);
+        /* console.log('' + this.player); */
         break;
       case 100:
         break;
@@ -136,14 +139,14 @@ class YtPlayer extends React.Component<Props, State> {
   }
 
   private pauseVideo(currentTime: number): void {
-    console.log('stopVideo()');
+    /* console.log('stopVideo()'); */
     this.player.seekTo(currentTime, false);
     this.player.pauseVideo();
     this.setState({ currentTime });
   }
 
   private startVideo(currentTime: number): void {
-    console.log('startVideo()');
+    /* console.log('startVideo()'); */
     this.player.seekTo(currentTime, false);
     this.player.playVideo();
     this.setState({ currentTime });
