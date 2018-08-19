@@ -1,4 +1,4 @@
-import * as axios from 'axios';
+import axios from 'axios';
 import * as React from 'react';
 import * as io from 'socket.io-client';
 import config from './config';
@@ -12,25 +12,23 @@ interface Props {
 interface State {
   currentTime: number;
 }
+declare var window: {
+  YT: any,
+  onYouTubeIframeAPIReady: () => void,
+};
 
 class YtPlayer extends React.Component<Props, State> {
   private yt: any;
-  private player: {
-    pauseVideo: () => {},
-    playVideo: () => {},
-    seekTo: (time: number, bool: boolean) => {},
-    getDuration: () => number,
-    getCurrentTime: () => number,
-  };
+  private player: any;
   private interval: any;
 
   constructor(props: Props) {
     super(props);
     this.state = { currentTime: 0 };
     // set player
-    window['onYouTubeIframeAPIReady'] = (_: any) => {
-      this.yt = window['YT'];
-      this.player = new window['YT'].Player('player', {
+    window.onYouTubeIframeAPIReady = () => {
+      this.yt = window.YT;
+      this.player = new window.YT.Player('player', {
         events: {
           onError: this.onPlayerError.bind(this),
           onStateChange: this.onPlayerStateChange.bind(this),
@@ -122,11 +120,7 @@ class YtPlayer extends React.Component<Props, State> {
     return (
       <div>
         <p>{currentTime} seconds have past.</p>
-        <div
-          id="player"
-          width="640px"
-          height="390px"
-        />
+        <div id="player" />
       </div>
     );
   }
