@@ -27,11 +27,6 @@ class YtPlayer extends React.Component<Props, State> {
   constructor(props: Props) {
     super(props);
     this.state = { currentTime: 0 };
-    // set script tag
-    const tag = document.createElement('script');
-    tag.src = config.IFRAME_API_URL;
-    const firstScriptTag = document.getElementsByTagName('script')[0];
-    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
     // set player
     window['onYouTubeIframeAPIReady'] = (_: any) => {
       this.yt = window['YT'];
